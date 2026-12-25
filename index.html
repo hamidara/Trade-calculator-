@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<meta name="description" content="ماشین حساب مدیریت ریسک معاملات فیوچرز">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>Risk Calculator</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#151d31;--panel2:#1d2941;--text:#f4f7ff;--muted:#9aa8c2;--green:#21c58e;--red:#ff5573;--line:#2b3853;--blue:#6c91ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif;padding:calc(16px + env(safe-area-inset-top)) 14px calc(30px + env(safe-area-inset-bottom))}
+.wrap{max-width:560px;margin:auto}.top{display:flex;align-items:center;justify-content:space-between;margin:8px 2px 18px}
+.brand{font-size:21px;font-weight:800;letter-spacing:.2px}.sub{color:var(--muted);font-size:12px;margin-top:5px}
+.pill{background:#20344a;color:#8ce9c7;padding:7px 10px;border-radius:20px;font-size:11px}
+.tabs{display:flex;gap:8px;margin-bottom:14px}.tab{flex:1;border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:12px;border-radius:12px;font-weight:bold}.tab.active{background:#243c50;color:#8ce9c7;border-color:#286b61}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:15px;margin-bottom:13px}
+h3{font-size:14px;margin:0 0 14px;color:#dce6fa}
+.switch{display:flex;gap:8px;margin-bottom:14px}.switch button{flex:1;padding:12px;border-radius:11px;border:1px solid var(--line);background:var(--panel2);color:var(--muted);font-weight:bold}.switch button.sel.long{background:#143c36;color:var(--green);border-color:#267c69}.switch button.sel.short{background:#452337;color:var(--red);border-color:#8c3d58}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field label{display:block;color:var(--muted);font-size:11px;margin:0 2px 7px}.field input{width:100%;background:#0e1729;border:1px solid var(--line);border-radius:11px;padding:13px 10px;color:var(--text);font-size:15px;outline:none;direction:ltr;text-align:left}.field input:focus{border-color:var(--blue)}
+.btn{width:100%;padding:14px;border:0;border-radius:12px;background:var(--green);color:#06251c;font-size:14px;font-weight:800;margin-top:12px}.btn.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}.btn.danger{background:#51263a;color:#ffdce4}.btn:disabled{opacity:.5}
+.results{display:grid;grid-template-columns:1fr 1fr;gap:9px}.metric{background:#0e1729;border-radius:13px;padding:12px;min-height:82px}.metric .label{font-size:11px;color:var(--muted)}.metric .value{font-size:19px;font-weight:800;margin-top:9px;direction:ltr;text-align:right;overflow-wrap:anywhere}.green{color:var(--green)}.red{color:var(--red)}.small{font-size:11px;color:var(--muted);line-height:1.9;margin-top:10px}
+.notice{display:none;background:#482638;color:#ffdbe4;padding:11px;border-radius:10px;font-size:12px;margin-top:10px}
+.trade{border-top:1px solid var(--line);padding:12px 0}.trade:first-child{border-top:0}.tradehead{display:flex;justify-content:space-between;gap:10px;font-size:13px;font-weight:bold}.tradeinfo{color:var(--muted);font-size:11px;line-height:2;margin-top:7px}.empty{text-align:center;color:var(--muted);padding:24px 4px;font-size:13px}
+.footer{text-align:center;color:#71809b;font-size:10px;margin:20px 0}.install{display:none;margin-bottom:13px}.online{font-size:10px;color:var(--muted);text-align:center;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <header class="top"><div><div class="brand">RISK CALCULATOR</div><div class="sub">مدیریت ریسک معاملات فیوچرز</div></div><div class="pill">USDT-M · PWA</div></header>
+ <button class="btn install" id="installBtn">نصب Risk Calculator روی گوشی</button>
+ <div class="tabs"><button class="tab active" id="calcTab" onclick="showTab('calc')">ماشین‌حساب</button><button class="tab" id="historyTab" onclick="showTab('history')">تاریخچه معاملات</button></div>
+ <section id="calcView">
+  <div class="card">
+   <h3>مشخصات معامله</h3>
+   <div class="switch"><button id="longBtn" onclick="setSide('long')">لانگ · LONG</button><button id="shortBtn" class="sel short" onclick="setSide('short')">شورت · SHORT</button></div>
+   <div class="grid">
+    <div class="field"><label>سرمایه / مارجین (USDT)</label><input id="capital" type="number" step="any" value="14.4286"></div>
+    <div class="field"><label>اهرم (X)</label><input id="leverage" type="number" step="any" value="5"></div>
+    <div class="field"><label>قیمت ورود</label><input id="entry" type="number" step="any" value="76.83"></div>
+    <div class="field"><label>کارمزد هر سمت (%)</label><input id="fee" type="number" step="any" value="0.05"></div>
+    <div class="field"><label>حد ضرر (STOP LOSS)</label><input id="stop" type="number" step="any" placeholder="قیمت حد ضرر"></div>
+    <div class="field"><label>حد سود (TAKE PROFIT)</label><input id="target" type="number" step="any" placeholder="قیمت حد سود"></div>
+   </div>
+   <button class="btn" onclick="calculate()">محاسبه سود و زیان</button><div class="notice" id="notice"></div>
+  </div>
+  <div class="card">
+   <h3>نتیجه محاسبات</h3>
+   <div class="results">
+    <div class="metric"><div class="label">ارزش کل پوزیشن</div><div class="value" id="notional">—</div></div>
+    <div class="metric"><div class="label">حجم دارایی</div><div class="value" id="qty">—</div></div>
+    <div class="metric"><div class="label">ضرر خالص احتمالی</div><div class="value red" id="loss">—</div></div>
+    <div class="metric"><div class="label">درصد ضرر از سرمایه</div><div class="value red" id="lossPct">—</div></div>
+    <div class="metric"><div class="label">سود خالص احتمالی</div><div class="value green" id="profit">—</div></div>
+    <div class="metric"><div class="label">درصد سود از سرمایه</div><div class="value green" id="profitPct">—</div></div>
+    <div class="metric"><div class="label">نسبت ریسک به بازده</div><div class="value" id="rr">—</div></div>
+    <div class="metric"><div class="label">مانده پس از حد ضرر</div><div class="value" id="remaining">—</div></div>
+   </div>
+   <div class="small" id="feesNote">کارمزد تخمینی ورود و خروج پس از وارد کردن قیمت‌ها نمایش داده می‌شود. فاندینگ، لغزش قیمت و لیکوییدیشن لحاظ نشده‌اند.</div>
+   <button class="btn secondary" onclick="saveTrade()">ذخیره این معامله در تاریخچه</button>
+   <button class="btn secondary" onclick="resetForm()">پاک کردن ورودی‌های حد سود و ضرر</button>
+  </div>
+ </section>
+ <section id="historyView" style="display:none">
+  <div class="card"><h3>معاملات ذخیره‌شده</h3><div id="historyList" class="empty">هنوز معامله‌ای ذخیره نشده است.</div><button class="btn danger" onclick="clearHistory()">پاک کردن تمام تاریخچه</button></div>
+ </section>
+ <div class="online" id="connection">ذخیره‌سازی روی همین دستگاه · قابل استفاده آفلاین</div>
+ <div class="footer">Risk Calculator · محاسبات تخمینی هستند و جایگزین کنترل ریسک معامله نیستند.</div>
+</div>
+<script>
+let side='short', last=null, installPrompt=null;
+const $=id=>document.getElementById(id), val=id=>Number($(id).value), fmt=n=>Number(n).toFixed(4);
+function setSide(s){side=s;$('longBtn').className=s==='long'?'sel long':'';$('shortBtn').className=s==='short'?'sel short':'';calculate();}
+function showTab(t){$('calcView').style.display=t==='calc'?'block':'none';$('historyView').style.display=t==='history'?'block':'none';$('calcTab').classList.toggle('active',t==='calc');$('historyTab').classList.toggle('active',t==='history');if(t==='history')renderHistory();}
+function calculate(){
+ const c=val('capital'),lev=val('leverage'),e=val('entry'),sl=val('stop'),tp=val('target'),f=val('fee'),notice=$('notice');notice.style.display='none';
+ if(!(c>0&&lev>0&&e>0&&sl>0&&tp>0&&f>=0)){last=null;return;}
+ const valid=side==='long'?(sl<e&&tp>e):(sl>e&&tp<e);
+ if(!valid){notice.textContent='قیمت‌ها با جهت معامله سازگار نیستند. در لانگ حد ضرر پایین‌تر و حد سود بالاتر از ورود است؛ در شورت برعکس.';notice.style.display='block';last=null;return;}
+ const q=c*lev/e,notional=c*lev,sign=side==='long'?1:-1;
+ const entryFee=notional*f/100,exitLossFee=q*sl*f/100,exitProfitFee=q*tp*f/100;
+ const netLoss=q*(sl-e)*sign-entryFee-exitLossFee,netProfit=q*(tp-e)*sign-entryFee-exitProfitFee;
+ last={side,c,lev,e,sl,tp,f,q,notional,netLoss,netProfit,entryFee,exitLossFee,exitProfitFee,rr:Math.abs(netLoss)>0?netProfit/Math.abs(netLoss):0};
+ $('notional').textContent=fmt(notional)+' USDT';$('qty').textContent=fmt(q);$('loss').textContent=fmt(netLoss)+' USDT';$('lossPct').textContent=fmt(netLoss/c*100)+' %';$('profit').textContent=fmt(netProfit)+' USDT';$('profitPct').textContent=fmt(netProfit/c*100)+' %';$('rr').textContent=fmt(last.rr)+' : 1';$('remaining').textContent=fmt(c+netLoss)+' USDT';
+ $('feesNote').textContent='کارمزد ورود: '+fmt(entryFee)+' · خروج در حد ضرر: '+fmt(exitLossFee)+' · خروج در حد سود: '+fmt(exitProfitFee)+' USDT. فاندینگ و لغزش قیمت لحاظ نشده‌اند.';
+}
+function saveTrade(){if(!last){alert('ابتدا ورودی‌های معتبر را تکمیل و محاسبه کن.');return;}const h=JSON.parse(localStorage.getItem('riskTrades')||'[]');h.unshift({...last,date:new Date().toLocaleString('fa-IR')});localStorage.setItem('riskTrades',JSON.stringify(h));alert('معامله ذخیره شد.');showTab('history');}
+function renderHistory(){const h=JSON.parse(localStorage.getItem('riskTrades')||'[]'),root=$('historyList');if(!h.length){root.className='empty';root.textContent='هنوز معامله‌ای ذخیره نشده است.';return;}root.className='';root.innerHTML=h.map((x,i)=>`<div class="trade"><div class="tradehead"><span>${x.side==='long'?'لانگ':'شورت'} · ${x.date}</span><span class="${x.netProfit>=0?'green':'red'}">${fmt(x.netProfit)} USDT</span></div><div class="tradeinfo">سرمایه: ${fmt(x.c)} · اهرم: ${x.lev}X · ورود: ${x.e}<br>حد ضرر: ${x.sl} · حد سود: ${x.tp}<br>ارزش پوزیشن: ${fmt(x.notional)} USDT · نسبت ریسک/بازده: ${fmt(x.rr)}</div><button class="btn secondary" onclick="deleteTrade(${i})">حذف معامله</button></div>`).join('');}
+function deleteTrade(i){const h=JSON.parse(localStorage.getItem('riskTrades')||'[]');h.splice(i,1);localStorage.setItem('riskTrades',JSON.stringify(h));renderHistory();}
+function clearHistory(){if(confirm('تمام معاملات ذخیره‌شده پاک شوند؟')){localStorage.removeItem('riskTrades');renderHistory();}}
+function resetForm(){['stop','target'].forEach(id=>$(id).value='');calculate();}
+['capital','leverage','entry','stop','target','fee'].forEach(id=>$(id).addEventListener('input',calculate));
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('installBtn').style.display='block';});
+$('installBtn').addEventListener('click',async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$('installBtn').style.display='none';});
+window.addEventListener('appinstalled',()=>{$('installBtn').style.display='none';$('connection').textContent='اپلیکیشن روی دستگاه نصب شد.';});
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
+calculate();
+</script>
+</body></html>
